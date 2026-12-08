@@ -18,6 +18,6 @@ export type TLink = {
   lastClickedAt: string | null;
 };
 
-export type ActionResult<T> =
+export type ActionResult<T, F extends string = "url" | "code"> =
   | { ok: true; data: T }
-  | { ok: false; error: string; field?: "url" | "code" };
+  | { ok: false; error: string; field?: F };

@@ -14,7 +14,7 @@ export const StoreContext = ({ children }: StoreContextProps) => {
 
     useEffect(() => {
         if (status === "authenticated" && session?.user?.email) {
-            syncUser(session.user.email);
+            syncUser();
         } else if (status === "unauthenticated") {
             clearUser();
         }
