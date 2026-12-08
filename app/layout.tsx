@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Raleway } from "next/font/google";
+import { Familjen_Grotesk, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -7,10 +7,25 @@ import AuthContext from "./context/AuthContext";
 import ToasterContext from "./context/ToasterContext";
 import { StoreContext } from "./context/StoreContext";
 
-const raleway = Raleway({
-  variable: "--font-raleway",
+const familjen = Familjen_Grotesk({
+  variable: "--font-familjen",
   subsets: ["latin"],
-  display: 'swap',
+  weight: ["500", "600"],
+  display: "swap",
+});
+
+const plex = IBM_Plex_Sans({
+  variable: "--font-plex",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,14 +39,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${raleway.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${familjen.variable} ${plex.variable} ${jetbrains.variable}`}
+    >
+      <body>
         <AuthContext>
           <StoreContext>
             <ToasterContext />
-            <Navbar />
-            <div className="flex flex-col items-center h-screen pt-16 px-4">
-              <main className="w-full max-w-7xl flex-1">{children}</main>
+            <div className="flex min-h-dvh flex-col">
+              <Navbar />
+              <main className="flex-1">{children}</main>
               <Footer />
             </div>
           </StoreContext>

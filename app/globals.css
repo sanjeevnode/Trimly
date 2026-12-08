@@ -1,8 +1,25 @@
+/* Hallmark · shape: kept (one tool page, a hero and a ledger) · genre: modern-minimal · theme: Cobalt (deal 3/3, seed link-shortener-paste-long-2c06·993f6c30·2026-12-08·r0) · redesign: full · job: trim a link
+ * hero: Split, the trim form on the left and the Trim figure on the right · nav: edge-aligned, a wordmark and the links · footer: one ruled line, the wordmark and the copyright · imagery: the product, as a Hairline figure · signature: the Trim figure, a strip cut at the trim line whose six-dot stub lifts in cobalt
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: P, a link tool argues little; the headline names the six characters and the figure performs the cut, so the page says what trimming is */
+/* Hallmark · waive 80 · the Trim figure is a Hairline figure of strips on a cutting mat · the owner asked for Hairline by name and the figure performs the trim this page sells */
+/* Hallmark · waive 77 · the ledger is the page's own feature set, three rows kept and two for features the owner asked to add (custom endings, QR codes) · each row names something the product now does */
+/* Hallmark · waive 85 · the login form starts the product · the sign-in button opens the account that owns every trimmed link */
+/* Hallmark · reworded "Welcome back to Trimly" to "Log in to Trimly" · the copy pass names greeting headlines, so the login head names its task */
+/* Hallmark · reworded the hero line to "Paste a long URL, share the short link and count its clicks." · the old line promised analytics; the dashboard now shows each link's clicks, so the line keeps the promise
+ * dropped the ledger head "Paste it, share it, count every click" · it fit any link tool; the ledger runs full width under an aria-label
+ * added ledger values "6 characters, base 62", "checked unique on save", "+1 click per visit" · read from service/shortUrlService.ts; "3 to 30 characters" and "SVG or PNG" from lib/shortCode.ts and the QR dialog
+ * added at the owner's request: custom endings on the home form, a QR dialog, the dashboard's real links, stats, search, sort and delete */
+/* unslop pass applied (unslop by Damir Sokolovsky, @heydamir, CC BY 4.0) */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* shadcn names, pointed at the Cobalt roles. Hallmark's own --color-accent and
+   --color-muted stay as they are, so shadcn's accent/muted are not redeclared. */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -18,19 +35,12 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -42,105 +52,233 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --radius: var(--radius-card);
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-paper);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-accent-ink);
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink-2);
+  --muted-foreground: var(--color-muted);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-error);
+  --border: var(--color-rule);
+  --input: var(--color-rule-2);
+  --ring: var(--color-focus);
+  --sidebar: var(--color-paper-2);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-accent);
+  --sidebar-primary-foreground: var(--color-accent-ink);
+  --sidebar-accent: var(--color-paper-3);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-rule);
+  --sidebar-ring: var(--color-focus);
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* the Trim figure's palette: one stroke in four weights, cobalt for the cut */
+  --hairline-plate: var(--color-paper);
+  --hairline-hi: var(--color-accent);
+  --hairline-edge: var(--color-line-edge);
+  --hairline-mid: var(--color-rule-2);
+  --hairline-lo: var(--color-rule);
+  --hairline-stroke: 1;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+@layer components {
+  /* One container: capped and centred; at 1920 the gutters grow, not the measure. */
+  .wrap {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Keycaps: a key face on a 3px bottom edge. One primary key, in cobalt. */
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: 0 var(--space-lg);
+    border: var(--rule-hair) solid var(--color-rule-2);
+    border-radius: var(--radius-input);
+    background: var(--color-key-face);
+    color: var(--color-ink);
+    font: 500 var(--text-md) / 1 var(--font-display);
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-key);
+    transition:
+      transform var(--dur-micro) var(--ease-out),
+      box-shadow var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out);
+  }
+  .key:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .key:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: var(--shadow-key-press);
+  }
+  .key:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+    transition: none;
+  }
+  .key:disabled {
+    cursor: not-allowed;
+    color: var(--color-muted);
+    box-shadow: var(--shadow-key-press);
+  }
+  .key--primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent-edge);
+    color: var(--color-accent-ink);
+    box-shadow: var(--shadow-key-accent);
+  }
+  .key--primary:hover:not(:disabled) {
+    background: var(--color-accent-deep);
+  }
+  .key--primary:disabled {
+    background: var(--color-accent-deep);
+    color: var(--color-accent-ink);
+  }
+  .key--sm {
+    min-height: 36px;
+    padding: 0 var(--space-md);
+    font-size: var(--text-sm);
+  }
+  .key--icon {
+    min-height: 36px;
+    width: 36px;
+    padding: 0;
+  }
+
+  /* Cut panels: two opposite corners bevelled, like a trimmed card. */
+  .cut {
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+  .cut-sm {
+    border-radius: var(--radius-input);
+  }
+  @supports (corner-shape: bevel) {
+    .cut {
+      border-radius: var(--cut-l) 4px var(--cut-l) 4px;
+      corner-shape: bevel round bevel round;
+    }
+    .cut-sm {
+      border-radius: var(--cut) 4px var(--cut) 4px;
+      corner-shape: bevel round bevel round;
+    }
+  }
+
+  /* Fields: a muted edge, cobalt on focus. */
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-md);
+    border: var(--rule-hair) solid var(--color-muted);
+    background: var(--color-key-face);
+    color: var(--color-ink);
+    font: 400 var(--text-md) / 1.4 var(--font-body);
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+  .field:hover:not(:disabled) {
+    border-color: var(--color-ink-2);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+  }
+  .field:disabled {
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+    cursor: not-allowed;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  /* A field with fixed text before the input (the short-link host): the shell
+     wears the field's states, the bare input inside wears none of its own. */
+  .field-inner {
+    border: 0;
+    color: inherit;
+    font: inherit;
+  }
+  .field-inner:focus-visible {
+    outline: none;
+  }
+  .field:has(> .field-inner:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+  }
+  .field:has(> .field-inner:disabled) {
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+  }
+  .field:has(> .field-inner[aria-invalid="true"]) {
+    border-color: var(--color-error);
+  }
+
+  /* Text links: a cobalt underline on hover. */
+  .text-link {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-2);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-micro) var(--ease-out);
+  }
+  .text-link:hover {
+    text-decoration-color: var(--color-accent);
+  }
+  .text-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .mono {
+    font-family: var(--font-outlier);
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* One reveal: the hero settles in once, visible by default without script. */
+@media (prefers-reduced-motion: no-preference) {
+  .settle {
+    animation: settle var(--dur-long) var(--ease-out) both;
   }
-
-  .glass-effect {
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+  .settle-2 {
+    animation-delay: 60ms;
   }
-
-  .gradient-text {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -12,10 +12,13 @@ interface NavItemProps {
 }
 
 const NavItem: React.FC<NavItemProps> = ({ href, label, onClick, className = '', decoration = true }) => {
-    const baseClasses = `relative group py-2 text-sm font-medium cursor-pointer flex justify-center items-center ${className}`;
+    const baseClasses = `relative group inline-flex min-h-11 items-center text-sm font-medium text-ink-2 hover:text-ink cursor-pointer transition-[color,background-color] duration-[var(--dur-micro)] rounded-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className}`;
 
     const underline = (
-        <span className="absolute left-0 bottom-0 h-0.5 w-full bg-gradient-to-r from-blue-600 to-purple-600 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-200" />
+        <span
+            aria-hidden="true"
+            className="absolute left-0 bottom-2.5 h-px w-full bg-accent scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-[var(--dur-short)] ease-out"
+        />
     );
 
     if (href) {
@@ -25,7 +28,7 @@ const NavItem: React.FC<NavItemProps> = ({ href, label, onClick, className = '',
                 onClick={onClick}
                 className={baseClasses}
             >
-                <span className="">{label}</span>
+                <span>{label}</span>
                 {decoration && underline}
             </Link>
         );
@@ -34,10 +37,17 @@ const NavItem: React.FC<NavItemProps> = ({ href, label, onClick, className = '',
     return (
         <span
             onClick={onClick}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onClick?.();
+                }
+            }}
+            tabIndex={0}
             className={baseClasses}
             role="button"
         >
-            <span className="">{label}</span>
+            <span>{label}</span>
             {decoration && underline}
         </span>
     );

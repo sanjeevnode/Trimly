@@ -1,0 +1,29 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "kept (tool page: hero and ledger)",
+  "theme": "cobalt",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Split",
+  "nav": "edge-aligned wordmark and links",
+  "footer": "one ruled line, wordmark and copyright",
+  "imagery": "the product, as a Hairline figure",
+  "photos": [],
+  "entry": "settle, one fade and rise",
+  "sections": [
+   "hero",
+   "ledger",
+   "footer"
+  ],
+  "signature": "the Trim figure: a strip cut at the trim line, six-dot stub lifts in cobalt",
+  "waived": [
+   "80",
+   "77",
+   "85"
+  ],
+  "prompt": "a link shortener: paste a long URL, get a six-character short link you can share, with click counts",
+  "date": "2026-12-08"
+ }
+]

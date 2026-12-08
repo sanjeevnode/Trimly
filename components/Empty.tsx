@@ -1,4 +1,3 @@
-import { Settings } from 'lucide-react';
 import React from 'react'
 
 type EmptyProps = {
@@ -7,14 +6,9 @@ type EmptyProps = {
 
 function Empty({ title }: EmptyProps) {
     return (
-        <div id={title} className='bg-white  h-[80vh] w-full flex  flex-col items-center justify-center gap-4 '>
-            <span className='text-3xl font-bold text-gray-800 '>{title}</span>
-            <p className='text-gray-600  mt-4'> This Section is in progress, please come back later </p>
-            <Settings
-                className='text-blue-500 animate-spin'
-                style={{ animationDuration: '2s' }}
-                size={40}
-            />
+        <div id={title} className='wrap flex min-h-[60vh] w-full flex-col items-start justify-center gap-3'>
+            <h1 className='text-[var(--text-3xl)]'>{title}</h1>
+            <p className='text-ink-2'>This section is in progress, please come back later</p>
         </div>
     )
 }

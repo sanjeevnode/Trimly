@@ -4,16 +4,30 @@ import { createShortUrl } from '@/app/actions/shortUrlActions';
 import CustomButton from '@/components/custom/CustomButton';
 import CustomTextField from '@/components/custom/CustomTextField';
 import FeatureCard from '@/components/FeatureCard';
+import QrCodeDialog from '@/components/custom/QrCodeDialog';
+import TrimFigure from '@/components/custom/TrimFigure';
+import { customCodeError, CUSTOM_CODE_MAX } from '@/lib/shortCode';
 import { userStore } from '@/store/userStore';
-import { Link2, Copy, Check, CopyCheck, ChartNoAxesCombined, BadgeCheck, Cpu } from 'lucide-react'
+import { Link2, Copy, Check, CopyCheck, QrCode } from 'lucide-react'
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 
 
+/**
+ * BASE_URL "https://trimly.sanjeevnode.in" → "trimly.sanjeevnode.in/": what goes in front of a custom ending.
+ * Without BASE_URL at build time it falls back to the site's own host; the field only renders after
+ * a click in the browser, so reading window here never meets server rendering.
+ */
+function hostPrefix(baseUrl?: string) {
+    const base = baseUrl || (typeof window !== 'undefined' ? window.location.origin : '');
+    if (!base) return '/';
+    return base.replace(/^https?:\/\//, '').replace(/\/?$/, '/');
+}
 
-export default function Homepage() {
+export default function Homepage({ baseUrl }: { baseUrl?: string }) {
 
     const { user } = userStore();
     const router = useRouter();
@@ -21,19 +35,30 @@ export default function Homepage() {
     const [trimedUrl, setTrimedUrl] = useState<string | null>(null);
     const [url, setUrl] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [showCustom, setShowCustom] = useState(false);
 
-    const { register, handleSubmit, reset, watch } = useForm<FieldValues>({
+    const { register, handleSubmit, reset, watch, setError, setValue, clearErrors, formState: { errors } } = useForm<FieldValues>({
         defaultValues: {
             url: '',
+            code: '',
         },
     });
 
     const urlValue = watch('url');
+    const trimmedCode = trimedUrl ? trimedUrl.slice(trimedUrl.lastIndexOf('/') + 1) : '';
 
     const handleCopy = () => {
         navigator.clipboard.writeText(trimedUrl || '');
         setCopied(true);
         setTimeout(() => setCopied(false), 3000);
+    };
+
+    const toggleCustom = () => {
+        if (showCustom) {
+            setValue('code', '');
+            clearErrors('code');
+        }
+        setShowCustom(!showCustom);
     };
 
     const onSubmit: SubmitHandler<FieldValues> = async (data) => {
@@ -43,116 +68,196 @@ export default function Homepage() {
                 return;
             }
             setIsLoading(true);
-            const { url } = data;
+            const { url, code } = data;
             if (!url) return;
             console.log(data);
-            const shortUrlData = await createShortUrl(url, user.id);
-            setUrl(url);
-            setTrimedUrl(shortUrlData.shortUrl);
+            const result = await createShortUrl(url, showCustom ? code : undefined);
+            if (!result.ok) {
+                // A problem with one field stays on that field, and what was typed stays for fixing
+                if (result.field) {
+                    setError(result.field, { message: result.error }, { shouldFocus: true });
+                } else {
+                    toast.error(result.error);
+                }
+                return;
+            }
+            setUrl(result.data.originalUrl);
+            setTrimedUrl(result.data.shortUrl);
+            setCopied(false);
+            reset();
+            setShowCustom(false);
         } catch (error) {
             console.error(error);
-            toast.error('Failed to trim URL');
+            toast.error('Could not trim that link');
         }
         finally {
             setIsLoading(false);
-            reset();
         }
     }
 
     return (
-
-        <div className='w-full h-full flex flex-col items-center justify-center px-4 py-8'>
-            <div className="text-center mb-12">
-                <span className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 gradient-text">Shorten Your Links</span>
-                <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto px-4 leading-relaxed">
-                    Create short, memorable links that are easy to share. Track performance and manage all your URLs with powerful analytics.
-                </p>
-            </div>
-
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 bg-white/80 w-full max-w-2xl">
-                <CustomTextField
-                    label="Enter Long URL"
-                    placeholder="https://example.com/very-long-url"
-                    icon={<Link2 className=" text-gray-400 w-5 h-5" />}
-                    required
-                    disabled={isLoading}
-                    {...register("url", { required: true })}
-                />
-                <CustomButton
-                    type="submit"
-                    isLoading={isLoading}
-                    loadingText="processing..."
-                    className='w-full'
-                >
-                    <span className="font-medium">
-                        {
-                            urlValue?.length === 0 ?
-                                <span>Trim Url</span>
-                                :
-                                user ?
-                                    <span>Trim Url</span>
-                                    :
-                                    <span>Login to Trim Url</span>
-                        }
-                    </span>
-                </CustomButton>
-            </form>
-
-            {trimedUrl && (
-                <div className="mt-8 p-4 sm:p-6 bg-slate-50 rounded border border-slate-100 w-full max-w-2xl flex flex-col space-y-2">
-                    <h3 className="text-lg font-semibold text-gray-700 flex items-center">
-                        <Check className="w-5 h-5 mr-2" />
-                        URL Trimed Successfully!
-                    </h3>
-                    <div className="flex flex-row items-center bg-gradient-to-r from-green-50 to-emerald-50 rounded border border-green-200 p-2 space-x-1 text-green-700">
-
-                        {
-                            copied ? <CopyCheck className='w-4 h-4' /> : <Copy onClick={handleCopy} className='cursor-pointer w-4 h-4' />
-                        }
-                        <span>
-                            {trimedUrl}
-                        </span>
+        <>
+            {/* Hero: the tool itself on the left, the Trim figure on the right; it fills the first screen */}
+            <section className="wrap grid grid-cols-1 items-center gap-x-[var(--gap-columns)] gap-y-12 py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:py-16">
+                <div className="settle flex min-w-0 flex-col gap-8">
+                    <div className="flex flex-col gap-5">
+                        <h1 className="text-[length:var(--text-display-s)] leading-[1.02]">
+                            Cut any link down to six characters
+                        </h1>
+                        <p className="lead text-ink-2">
+                            Paste a long URL, share the short link and count its clicks.
+                        </p>
                     </div>
-                    <p className="text-sm text-gray-600">
-                        <span className="font-semibold">Original:</span> <span className="break-all">{url}</span>
-                    </p>
 
+                    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex w-full flex-col gap-3">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                            <div className="min-w-0 flex-1">
+                                <CustomTextField
+                                    label="Long URL"
+                                    placeholder="https://example.com/very-long-url"
+                                    icon={<Link2 className="size-[18px]" strokeWidth={1.5} />}
+                                    required
+                                    disabled={isLoading}
+                                    error={errors.url?.message as string | undefined}
+                                    {...register("url", { required: "Paste a link to trim" })}
+                                />
+                            </div>
+                            <CustomButton
+                                type="submit"
+                                isLoading={isLoading}
+                                loadingText="Trimming"
+                                className="w-full sm:mt-7 sm:w-auto"
+                            >
+                                {
+                                    urlValue?.length === 0 ?
+                                        <span>Trim link</span>
+                                        :
+                                        user ?
+                                            <span>Trim link</span>
+                                            :
+                                            <span>Log in to trim</span>
+                                }
+                            </CustomButton>
+                        </div>
+
+                        {showCustom && (
+                            <div id="custom-ending" className="max-w-[28rem]">
+                                <CustomTextField
+                                    label="Custom ending"
+                                    prefixText={hostPrefix(baseUrl)}
+                                    placeholder="spring-sale"
+                                    disabled={isLoading}
+                                    maxLength={CUSTOM_CODE_MAX}
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    hint="Letters, numbers, hyphens and underscores"
+                                    error={errors.code?.message as string | undefined}
+                                    {...register("code", {
+                                        validate: (v: string) => (!showCustom || !v ? true : customCodeError(v) ?? true),
+                                    })}
+                                />
+                            </div>
+                        )}
+
+                        <div>
+                            <button
+                                type="button"
+                                onClick={toggleCustom}
+                                aria-expanded={showCustom}
+                                aria-controls="custom-ending"
+                                className="text-link inline-flex min-h-11 items-center text-sm cursor-pointer"
+                            >
+                                {showCustom ? 'Use a random ending' : 'Choose your own ending'}
+                            </button>
+                        </div>
+
+                        {trimedUrl && (
+                            <div
+                                role="status"
+                                className="cut mt-1 flex flex-col gap-3 bg-accent-wash p-5"
+                            >
+                                <p className="flex items-center gap-2 font-display text-sm font-medium text-ink-2">
+                                    <Check className="size-4 text-accent" strokeWidth={1.5} aria-hidden="true" />
+                                    Trimmed
+                                </p>
+                                <div className="cut-sm flex min-h-12 flex-wrap items-center gap-2 border border-rule-2 bg-key-face py-1.5 pl-4 pr-1.5">
+                                    <span className="mono min-w-0 flex-1 basis-[14rem] break-all py-1.5 text-[length:var(--text-lg)] font-medium text-ink">
+                                        {trimedUrl.replace(/^https?:\/\//, '')}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleCopy}
+                                        aria-label={copied ? 'Copied' : 'Copy short link'}
+                                        className="key key--sm shrink-0"
+                                    >
+                                        {
+                                            copied
+                                                ? <><CopyCheck className="size-4" strokeWidth={1.5} aria-hidden="true" />Copied</>
+                                                : <><Copy className="size-4" strokeWidth={1.5} aria-hidden="true" />Copy</>
+                                        }
+                                    </button>
+                                    <QrCodeDialog url={trimedUrl} code={trimmedCode}>
+                                        <button type="button" aria-label="Show QR code" className="key key--sm key--icon shrink-0">
+                                            <QrCode className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                                        </button>
+                                    </QrCodeDialog>
+                                </div>
+                                <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                                    <p className="flex min-w-0 gap-2 text-muted">
+                                        <span className="shrink-0">From</span>
+                                        <span className="mono break-all text-ink-2">{url}</span>
+                                    </p>
+                                    <Link href="/dashboard" className="text-link inline-flex min-h-11 shrink-0 items-center">
+                                        All your links
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+                    </form>
                 </div>
-            )}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mt-15 md:mt-20">
-                <FeatureCard
-                    icon={<Cpu className="w-8 h-9 text-blue-600" />}
-                    title="Easy to Use"
-                    description="Simply paste your long URL and get a short link instantly"
-                    bgColor="bg-gradient-to-br from-blue-50 to-blue-100"
-                    borderColor="border-blue-200"
-                    titleColor="text-blue-900"
-                    descriptionColor="text-blue-700"
-                />
 
-                <FeatureCard
-                    icon={<BadgeCheck className="w-8 h-8 text-green-600" />}
-                    title="Reliable"
-                    description="Your short links will always work and redirect properly"
-                    bgColor="bg-gradient-to-br from-green-50 to-emerald-100"
-                    borderColor="border-green-200"
-                    titleColor="text-green-900"
-                    descriptionColor="text-green-700"
-                    className="sm:col-span-2 lg:col-span-1"
-                />
+                {/* on wide screens the cutting-mat panel takes the hero's full height, the drawing centred in it */}
+                <div className="settle settle-2 flex min-w-0 items-center lg:self-stretch">
+                    <div className="cut flex w-full items-center overflow-hidden bg-paper lg:h-full lg:max-h-[46rem]">
+                        <TrimFigure className="w-full" />
+                    </div>
+                </div>
+            </section>
 
-                <FeatureCard
-                    icon={<ChartNoAxesCombined className="w-8 h-8 text-purple-600" />}
-                    title="Analytics"
-                    description="Track clicks and monitor your link performance"
-                    bgColor="bg-gradient-to-br from-purple-50 to-purple-100"
-                    borderColor="border-purple-200"
-                    titleColor="text-purple-900"
-                    descriptionColor="text-purple-700"
-                />
-            </div>
+            {/* What a Trimly link does, as one ruled ledger */}
+            <section className="wrap pb-[var(--section-gap-s)]" aria-label="What a Trimly link does">
+                <div className="flex flex-col border-t border-rule pt-12 lg:pt-16">
+                    <FeatureCard
+                        title="Easy to use"
+                        description="Simply paste your long URL and get a short link instantly"
+                        value="6 characters, base 62"
+                    />
 
-        </div >
+                    <FeatureCard
+                        title="Custom endings"
+                        description="Pick the words after the slash, or let Trimly draw six characters"
+                        value="3 to 30 characters"
+                    />
+
+                    <FeatureCard
+                        title="Reliable"
+                        description="Your short links will always work and redirect properly"
+                        value="checked unique on save"
+                    />
+
+                    <FeatureCard
+                        title="Analytics"
+                        description="Track clicks and monitor your link performance"
+                        value="+1 click per visit"
+                    />
+
+                    <FeatureCard
+                        title="QR codes"
+                        description="Download any short link as a QR code to print or put on a slide"
+                        value="SVG or PNG"
+                    />
+                </div>
+            </section>
+        </>
     )
 }

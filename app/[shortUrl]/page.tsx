@@ -1,5 +1,9 @@
 import { redirect, notFound } from "next/navigation";
 import { ShortUserService } from "@/service/shortUrlService";
+import { isCodeShape } from "@/lib/shortCode";
+
+// Every visit has to reach the database to be counted: never serve this page from a cache
+export const dynamic = "force-dynamic";
 
 interface PageProps {
     params: Promise<{
@@ -10,8 +14,8 @@ interface PageProps {
 export default async function ShortUrlRedirect({ params }: PageProps) {
     const { shortUrl } = await params;
 
-    // Basic validation for short URL format
-    if (!shortUrl || shortUrl.length !== 6) {
+    // Generated endings are six characters; custom ones 3 to 30
+    if (!shortUrl || !isCodeShape(shortUrl)) {
         notFound();
     }
 
