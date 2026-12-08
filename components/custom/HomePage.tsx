@@ -5,7 +5,7 @@ import CustomButton from '@/components/custom/CustomButton';
 import CustomTextField from '@/components/custom/CustomTextField';
 import FeatureCard from '@/components/FeatureCard';
 import QrCodeDialog from '@/components/custom/QrCodeDialog';
-import TrimFigure from '@/components/custom/TrimFigure';
+import ChainFigure from '@/components/custom/ChainFigure';
 import { customCodeError, CUSTOM_CODE_MAX } from '@/lib/shortCode';
 import { userStore } from '@/store/userStore';
 import { Link2, Copy, Check, CopyCheck, QrCode } from 'lucide-react'
@@ -14,6 +14,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+
+const EXAMPLE_LONG = 'https://example.com/blog/2026/12/spring-sale-launch?utm_source=newsletter';
+const EXAMPLE_CODE = 'aZ3k9Q';
+const RANDOM_LENGTH = 6;
 
 function hostPrefix(baseUrl?: string) {
     const base = baseUrl || (typeof window !== 'undefined' ? window.location.origin : '');
@@ -39,7 +43,24 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
     });
 
     const urlValue = watch('url');
+    const codeValue = watch('code');
     const trimmedCode = trimedUrl ? trimedUrl.slice(trimedUrl.lastIndexOf('/') + 1) : '';
+
+    const shortHost = baseUrl ? hostPrefix(baseUrl) : 'trimly.sanjeevnode.in/';
+    const typed = (urlValue || '').trim();
+    const customCode = showCustom ? (codeValue || '').trim() : '';
+    const chain = typed
+        ? {
+            length: typed.length,
+            kept: customCode.length || RANDOM_LENGTH,
+            cut: false,
+            long: typed,
+            short: shortHost,
+            pending: customCode || '-'.repeat(RANDOM_LENGTH),
+        }
+        : trimedUrl && url
+            ? { length: url.length, kept: trimmedCode.length, cut: true, long: url, short: trimedUrl.replace(/^https?:\/\//, ''), pending: '' }
+            : { length: 0, kept: RANDOM_LENGTH, cut: true, long: EXAMPLE_LONG, short: shortHost + EXAMPLE_CODE, pending: '' };
 
     const handleCopy = () => {
         navigator.clipboard.writeText(trimedUrl || '');
@@ -89,7 +110,7 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
 
     return (
         <>
-            <section className="wrap grid grid-cols-1 items-center gap-x-[var(--gap-columns)] gap-y-12 py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:py-16">
+            <section className="wrap grid grid-cols-1 items-center gap-x-[var(--gap-columns)] gap-y-10 py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-14">
                 <div className="settle flex min-w-0 flex-col gap-8">
                     <div className="flex flex-col gap-5">
                         <h1 className="text-[length:var(--text-display-s)] leading-[1.02]">
@@ -207,15 +228,30 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
                     </form>
                 </div>
 
-                <div className="settle settle-2 flex min-w-0 items-center lg:self-stretch">
-                    <div className="cut flex w-full items-center overflow-hidden bg-paper lg:h-full lg:max-h-[46rem]">
-                        <TrimFigure className="w-full" />
-                    </div>
-                </div>
+                <figure className="settle settle-2 cut m-0 flex min-w-0 flex-col overflow-hidden">
+                    <ChainFigure length={chain.length} kept={chain.kept} cut={chain.cut} />
+                    <figcaption className="flex flex-col gap-3 border-t border-rule px-5 py-4 text-sm sm:gap-2">
+                        <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 sm:grid-cols-[3rem_minmax(0,1fr)_auto]">
+                            <span className="text-muted">Long</span>
+                            <span className={`mono col-span-2 row-start-2 truncate sm:col-span-1 sm:row-start-auto ${chain.cut ? 'text-muted line-through decoration-rule-2' : 'text-ink-2'}`}>
+                                {chain.long}
+                            </span>
+                            <span className="col-start-2 row-start-1 text-muted tabular-nums sm:col-start-auto sm:row-start-auto">{chain.long.length} characters</span>
+                        </span>
+                        <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 sm:grid-cols-[3rem_minmax(0,1fr)_auto]">
+                            <span className="text-muted">Short</span>
+                            <span className="mono col-span-2 row-start-2 break-all font-medium text-ink sm:col-span-1 sm:row-start-auto sm:truncate">
+                                {chain.short}
+                                {chain.pending && <span className="text-muted">{chain.pending}</span>}
+                            </span>
+                            <span className="col-start-2 row-start-1 text-muted tabular-nums sm:col-start-auto sm:row-start-auto">{chain.short.length + chain.pending.length} characters</span>
+                        </span>
+                    </figcaption>
+                </figure>
             </section>
 
             <section className="wrap pb-[var(--section-gap-s)]" aria-label="What a Trimly link does">
-                <div className="flex flex-col border-t border-rule pt-12 lg:pt-16">
+                <div className="flex flex-col border-t border-rule pt-8 lg:pt-10">
                     <FeatureCard
                         title="Easy to use"
                         description="Simply paste your long URL and get a short link instantly"

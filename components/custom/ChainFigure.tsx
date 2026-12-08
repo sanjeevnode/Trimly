@@ -3,7 +3,8 @@
 import { useEffect, useRef } from 'react';
 
 type Read = { textContent: string | null };
-type Handle = { set: (v: number) => void; destroy: () => void };
+type State = { length: number; kept: number; cut: boolean };
+type Handle = { set: (v: number) => void; show: (s: State) => void; destroy: () => void };
 type Figure = {
     name: string;
     means: string;
@@ -21,8 +22,11 @@ type HairlineWindow = Window & {
     __hairlineLoading?: Promise<void>;
 };
 
-const MEANS =
-    'Six paper strips on a cutting mat: the one under the pointer is cut at the trim line, its tail slides away and the stub lifts.';
+const LABEL =
+    'A chain of links on a cutting mat, cut at the dashed line: the links past it slide away and the short chain that stays is your short link.';
+
+// The drawing sits in the middle of its 400 × 320 frame; this window crops the empty margin around it
+const CROP = { x: 16, y: 67, w: 368, h: 198 };
 
 function load(src: string) {
     return new Promise<void>((resolve, reject) => {
@@ -36,56 +40,66 @@ function load(src: string) {
 }
 
 function ensureFigure(w: HairlineWindow): Promise<void> {
-    if (w.__hairlineFigures?.trim) return Promise.resolve();
+    if (w.__hairlineFigures?.chain) return Promise.resolve();
     if (!w.__hairlineLoading) {
         w.__hairlineFigures = w.__hairlineFigures || {};
         w.hairline = (figure) => {
             w.__hairlineFigures![figure.name] = figure;
         };
-        w.__hairlineLoading = load('/hairline/kernel.js').then(() => load('/hairline/trim.js'));
+        w.__hairlineLoading = load('/hairline/kernel.js').then(() => load('/hairline/chain.js'));
     }
     return w.__hairlineLoading;
 }
 
-export default function TrimFigure({ className = '' }: { className?: string }) {
+export default function ChainFigure({ length, kept, cut }: State) {
     const stageRef = useRef<HTMLDivElement>(null);
+    const handleRef = useRef<Handle | null>(null);
+    const stateRef = useRef<State>({ length, kept, cut });
+    stateRef.current = { length, kept, cut };
 
     useEffect(() => {
         const w = window as HairlineWindow;
-        let handle: Handle | null = null;
         let cancelled = false;
 
         ensureFigure(w)
             .then(() => {
                 const stage = stageRef.current;
-                const figure = w.__hairlineFigures?.trim;
+                const figure = w.__hairlineFigures?.chain;
                 if (cancelled || !stage || !figure || !w.HL) return;
                 w.HL.inject(document);
                 stage.replaceChildren();
                 const svg = w.HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
-                const read: Read = { textContent: null };
-                handle = figure.mount({ stage, svg, read }, figure.range[1]);
+                const handle = figure.mount({ stage, svg, read: { textContent: null } }, figure.range[1]);
+                handle.show(stateRef.current);
+                handleRef.current = handle;
             })
-            .catch(() => {
-            });
+            .catch(() => {});
 
         return () => {
             cancelled = true;
-            handle?.destroy();
+            handleRef.current?.destroy();
+            handleRef.current = null;
         };
     }, []);
 
+    useEffect(() => {
+        handleRef.current?.show({ length, kept, cut });
+    }, [length, kept, cut]);
+
     return (
-        <figure className={`relative m-0 aspect-[5/4] overflow-hidden ${className}`}>
-            {/* the drawing fills 41% of its 400 × 320 frame and sits low in it, so the
-                stage is set larger than the panel, lifted, and the empty margin cropped */}
+        <div className="relative w-full overflow-hidden" style={{ aspectRatio: `${CROP.w} / ${CROP.h}` }}>
             <div
                 ref={stageRef}
-                data-hairline="trim"
+                data-hairline="chain"
                 role="img"
-                aria-label={MEANS}
-                className="block aspect-[5/4] w-full -translate-y-[4%] scale-[1.18]"
+                aria-label={LABEL}
+                className="absolute aspect-[5/4]"
+                style={{
+                    width: `${(400 / CROP.w) * 100}%`,
+                    left: `${(-CROP.x / CROP.w) * 100}%`,
+                    top: `${(-CROP.y / CROP.h) * 100}%`,
+                }}
             />
-        </figure>
+        </div>
     );
 }
