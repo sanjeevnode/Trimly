@@ -5,7 +5,6 @@ import { TUser, UserAuthType } from "@/types/user";
 import bcrypt from "bcryptjs";
 
 export class UserService {
-  // Create a new user
   static async createUser(userData: {
     name: string;
     email: string;
@@ -35,7 +34,6 @@ export class UserService {
       });
       await user.save();
 
-      // Return plain object without password
       return {
         id: user._id.toString(),
         name: user.name,
@@ -49,7 +47,6 @@ export class UserService {
     }
   }
 
-  // Find user by email
   static async findUserByEmail(email: string): Promise<TUser | null> {
     await connectDB();
 
@@ -70,7 +67,6 @@ export class UserService {
     }
   }
 
-  // Find user by ID
   static async findUserById(id: string): Promise<TUser | null> {
     await connectDB();
 
@@ -91,7 +87,6 @@ export class UserService {
     }
   }
 
-  // Update user
   static async updateUser(
     id: string,
     updateData: Partial<{ name: string; email: string; password: string }>
@@ -140,7 +135,6 @@ export class UserService {
     }
   }
 
-  // Delete user
   static async deleteUser(id: string): Promise<boolean> {
     await connectDB();
 
@@ -152,7 +146,6 @@ export class UserService {
     }
   }
 
-  // Authenticate user
   static async authenticateUser(
     email: string,
     password: string
@@ -170,7 +163,6 @@ export class UserService {
         return null;
       }
 
-      // Return plain object without password
       return {
         id: user._id.toString(),
         name: user.name,
@@ -184,7 +176,6 @@ export class UserService {
     }
   }
 
-  // Get all users (for admin purposes)
   static async getAllUsers(
     page: number = 1,
     limit: number = 10
@@ -201,7 +192,6 @@ export class UserService {
 
       const total = await User.countDocuments();
 
-      // Convert to plain objects
       const plainUsers: TUser[] = users.map((user) => ({
         id: user._id.toString(),
         name: user.name,

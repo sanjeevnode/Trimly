@@ -1,36 +1,19 @@
-import React from 'react'
+import { redirect } from 'next/navigation'
+import LinksDashboard from '@/components/custom/LinksDashboard'
+import { getCurrentUser } from '@/lib/session'
+import { pageMetadata } from '@/lib/site'
+import { ShortUserService } from '@/service/shortUrlService'
 
-export default function Dashboard() {
-    return (
-        <div className="min-h-screen bg-gray-50 py-8">
-            <div className="mx-auto max-w-7xl px-4">
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold gradient-text">Dashboard</h1>
-                    <p className="text-gray-600 mt-2">Welcome to your Trimly dashboard</p>
-                </div>
+export const metadata = pageMetadata({ title: 'Dashboard', path: '/dashboard', index: false })
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="bg-white p-6 rounded-lg shadow-sm border">
-                        <h3 className="text-xl font-semibold mb-2">Total Links</h3>
-                        <p className="text-3xl font-bold text-blue-600">0</p>
-                    </div>
+export const dynamic = 'force-dynamic'
 
-                    <div className="bg-white p-6 rounded-lg shadow-sm border">
-                        <h3 className="text-xl font-semibold mb-2">Total Clicks</h3>
-                        <p className="text-3xl font-bold text-purple-600">0</p>
-                    </div>
+export default async function Dashboard() {
+    const user = await getCurrentUser()
+    if (!user) redirect('/login')
 
-                    <div className="bg-white p-6 rounded-lg shadow-sm border">
-                        <h3 className="text-xl font-semibold mb-2">Active Links</h3>
-                        <p className="text-3xl font-bold text-green-600">0</p>
-                    </div>
-                </div>
+    const links = await ShortUserService.listForUser(user.id)
 
-                <div className="mt-8 bg-white p-6 rounded-lg shadow-sm border">
-                    <h2 className="text-2xl font-semibold mb-4">Recent Activity</h2>
-                    <p className="text-gray-500">No recent activity to display.</p>
-                </div>
-            </div>
-        </div>
-    )
+    // "now" comes from the server so relative times read the same before and after hydration
+    return <LinksDashboard links={links} now={Date.now()} />
 }

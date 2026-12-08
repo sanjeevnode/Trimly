@@ -5,6 +5,9 @@ export interface IShortUrl extends Document {
   shortUrl: string;
   userId: Schema.Types.ObjectId;
   clicked: number;
+  lastClickedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const ShortUrlSchema = new Schema(
@@ -28,11 +31,17 @@ const ShortUrlSchema = new Schema(
       type: Number,
       default: 0,
     },
+    lastClickedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+ShortUrlSchema.index({ userId: 1, createdAt: -1 });
 
 const ShortUrl =
   mongoose.models.ShortUrl ||

@@ -48,11 +48,9 @@ export const authOptions: AuthOptions = {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
         try {
-          // Check if user already exists
           const existingUser = await UserService.findUserByEmail(user.email!);
 
           if (!existingUser) {
-            // Create new user in database with Google auth type
             await UserService.createUser({
               name: user.name || "",
               email: user.email!,

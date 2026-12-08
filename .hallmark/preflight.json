@@ -1,0 +1,12 @@
+{
+  "scanned": "2026-12-08",
+  "findings": {
+    "fonts": "Raleway via next/font (app/layout.tsx), body overridden to Inter in app/globals.css; neither chosen as brand",
+    "palette": "shadcn neutral OKLCH variables (app/globals.css :root) plus blue-600 to purple-600 gradients in components",
+    "motion": "tw-animate-css; no motion library",
+    "spacing": "Tailwind 4 default 4px scale",
+    "framework": "Next.js 15.4 app router, Tailwind 4, shadcn new-york, next-auth, mongoose"
+  },
+  "preserve": ["every route, handler, form field and server action", "Tailwind 4 and the shadcn primitives", "the Trimly name"],
+  "introduce": ["Cobalt tokens (tokens.css, base.css)", "Familjen Grotesk, IBM Plex Sans, JetBrains Mono", "keycap buttons and cut-corner panels", "the Trim Hairline figure", "unslop copy and spacing passes"]
+}

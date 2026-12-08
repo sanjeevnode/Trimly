@@ -12,7 +12,7 @@ interface CustomButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const CustomButton = ({
     isLoading = false,
-    loadingText = "processing...",
+    loadingText = "Working",
     children,
     disabled,
     className = "",
@@ -20,19 +20,20 @@ const CustomButton = ({
     ...props
 }: CustomButtonProps) => {
 
-    const gradientClasses = variant === 'GRADIENT' ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white' : 'border text-black border-gray-300 hover:bg-gray-50';
+    const variantClasses = variant === 'GRADIENT' ? 'key key--primary' : 'key';
 
     return (
         <button
             disabled={isLoading || disabled}
-            className={`${gradientClasses}  px-4 py-2 rounded hover:shadow transition-shadow  cursor-pointer ${className}`}
+            aria-busy={isLoading || undefined}
+            className={`${variantClasses} ${className}`}
             {...props}
         >
             {isLoading ? (
-                <div className='flex items-center justify-center gap-2 w-full'>
-                    <Loader2Icon className="animate-spin" />
+                <span className='flex w-full items-center justify-center gap-2'>
+                    <Loader2Icon className="size-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
                     <span>{loadingText}</span>
-                </div>
+                </span>
             ) : (
                 children
             )}

@@ -2,7 +2,6 @@ import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
 import { UserAuthType } from "@/types/user";
 
-// Simple User interface
 export interface IUser extends Document {
   name: string;
   email: string;
@@ -13,7 +12,6 @@ export interface IUser extends Document {
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
 
-// Simple User schema
 const UserSchema = new Schema(
   {
     name: {
@@ -43,7 +41,6 @@ const UserSchema = new Schema(
   }
 );
 
-// Hash password before saving
 UserSchema.pre("save", async function (next) {
   if (this.password && this.isModified("password")) {
     this.password = await bcrypt.hash(this.password, 12);
@@ -51,14 +48,12 @@ UserSchema.pre("save", async function (next) {
   next();
 });
 
-// Method to compare passwords
 UserSchema.methods.comparePassword = async function (
   candidatePassword: string
 ) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Export model
 const User = mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
 
 export default User;

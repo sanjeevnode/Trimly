@@ -3,7 +3,7 @@
 import CustomButton from "@/components/custom/CustomButton";
 import CustomTextField from "@/components/custom/CustomTextField";
 import { userStore } from "@/store/userStore";
-import { Edit, SaveAll, X } from "lucide-react";
+import { Pencil, Save, X } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -74,135 +74,129 @@ export default function Profile() {
             await syncUser(user.email);
             setIsEdit(false);
             setChangePassword(false);
-            toast.success("Profile updated successfully");
+            toast.success("Profile updated");
         } catch (error) {
             console.error("Failed to update profile:", error);
-            toast.error("Failed to update profile");
+            toast.error("Could not update your profile");
         } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="mx-auto max-w-4xl px-4 py-8">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold gradient-text">Profile</h1>
-                <p className="text-gray-600 mt-2">Manage your account settings</p>
-            </div>
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 px-4 md:px-6">
-                <h2 className="text-xl font-semibold mb-4">Account Settings</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-
-                    <CustomTextField
-                        type="email"
-                        label="Email Address"
-                        placeholder="Enter your email"
-                        disabled
-                        required
-                        {...register("email", { required: true })}
-                    />
-
-                    <CustomTextField
-                        label="Name"
-                        placeholder="Enter your name"
-                        disabled={isLoading || !isEdit}
-                        required
-                        {...register("name", { required: true })}
-                    />
-
-                    <div>
-                        <input
-                            type="checkbox"
-                            id="changePassword"
-                            className="cursor-pointer"
-                            disabled={isLoading || !isEdit}
-                            checked={changePassword && isEdit}
-                            onChange={toggleChangePassword}
-                        />
-                        <label htmlFor="changePassword" className="ml-2 cursor-pointer" onClick={toggleChangePassword}>
-                            Change Password
-                        </label>
-                    </div>
-                    <div>
-
-                    </div>
-                    {changePassword && (
-                        <>
-                            <CustomTextField
-                                type="password"
-                                label="New Password"
-                                isPassword
-                                placeholder="Enter new password"
-                                disabled={isLoading || !isEdit}
-                                required
-                                {...register("password", { required: true })}
-                            />
-
-                            <CustomTextField
-                                type="password"
-                                isPassword
-                                label="Confirm Password"
-                                placeholder="Confirm your password"
-                                disabled={isLoading || !isEdit}
-                                required
-                                {...register("cpassword", { required: true })}
-                            />
-                            <div>
-                                <p className="text-sm text-red-500">
-                                    Note* : Password must be at least 6 characters long.
-                                </p>
-                            </div>
-                            <div></div>
-                        </>
-                    )}
-
+        <div className="wrap py-12 sm:py-16">
+            <div className="mx-auto flex max-w-[48rem] flex-col gap-8">
+                <div className="flex flex-col gap-2">
+                    <h1 className="text-[length:var(--text-3xl)]">Profile</h1>
+                    <p className="text-ink-2">Manage your account settings</p>
                 </div>
 
-                <div className="w-full flex justify-end">
-                    {
-                        isEdit ? (
-                            <div className="flex gap-2 items-center">
-                                <CustomButton
-                                    type="submit"
-                                    isLoading={isLoading}
-                                    loadingText="Saving..."
-                                    className="w-fit"
-                                >
-                                    <div>
-                                        <SaveAll className="inline mr-2 w-4 h-4" />
-                                        <span className="">Save</span>
-                                    </div>
-                                </CustomButton>
+                <form onSubmit={handleSubmit(onSubmit)} className="cut flex flex-col">
+                    <div className="flex items-center justify-between gap-4 border-b border-rule px-6 py-4 sm:px-8">
+                        <h2 className="text-[length:var(--text-lg)] font-medium">Account settings</h2>
+                        {
+                            isEdit ? (
+                                <div className="flex items-center gap-2">
+                                    <CustomButton
+                                        type="button"
+                                        disabled={isLoading}
+                                        className="key--sm"
+                                        variant="NORMAL"
+                                        onClick={toggleEdit}
+                                    >
+                                        <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                                        <span>Cancel</span>
+                                    </CustomButton>
+                                    <CustomButton
+                                        type="submit"
+                                        isLoading={isLoading}
+                                        loadingText="Saving"
+                                        className="key--sm"
+                                    >
+                                        <Save className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                                        <span>Save</span>
+                                    </CustomButton>
+                                </div>
+                            ) : (
                                 <CustomButton
                                     type="button"
-                                    disabled={isLoading}
-                                    className="w-fit"
-                                    variant="NORMAL"
                                     onClick={toggleEdit}
+                                    className="key--sm"
+                                    variant="NORMAL"
                                 >
-                                    <div>
-                                        <X className="inline mr-2 w-4 h-4" />
-                                        <span className="">Cancel</span>
-                                    </div>
+                                    <Pencil className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                                    <span>Edit</span>
                                 </CustomButton>
-                            </div>
-                        ) : (
-                            <CustomButton
-                                type="button"
-                                onClick={toggleEdit}
-                                className="w-fit"
-                                variant="NORMAL"
+                            )
+                        }
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6 px-6 py-6 sm:px-8 sm:py-8 md:grid-cols-2">
+
+                        <CustomTextField
+                            type="email"
+                            label="Email"
+                            placeholder="you@example.com"
+                            disabled
+                            required
+                            {...register("email", { required: true })}
+                        />
+
+                        <CustomTextField
+                            label="Name"
+                            placeholder="Your name"
+                            disabled={isLoading || !isEdit}
+                            required
+                            {...register("name", { required: true })}
+                        />
+
+                        <div className="md:col-span-2">
+                            <input
+                                type="checkbox"
+                                id="changePassword"
+                                className="size-4 cursor-pointer accent-accent align-middle disabled:cursor-not-allowed"
+                                disabled={isLoading || !isEdit}
+                                checked={changePassword && isEdit}
+                                onChange={toggleChangePassword}
+                            />
+                            <label
+                                htmlFor="changePassword"
+                                className={`ml-2 align-middle text-sm ${isEdit ? "cursor-pointer text-ink" : "text-muted"}`}
+                                onClick={toggleChangePassword}
                             >
-                                <div>
-                                    <Edit className="inline mr-2 w-4 h-4" />
-                                    <span className="">Edit</span>
-                                </div>
-                            </CustomButton>
-                        )
-                    }
-                </div>
-            </form>
+                                Change password
+                            </label>
+                        </div>
+                        {changePassword && (
+                            <>
+                                <CustomTextField
+                                    type="password"
+                                    label="New password"
+                                    isPassword
+                                    placeholder="At least 6 characters"
+                                    disabled={isLoading || !isEdit}
+                                    required
+                                    {...register("password", { required: true })}
+                                />
+
+                                <CustomTextField
+                                    type="password"
+                                    isPassword
+                                    label="Confirm password"
+                                    placeholder="Type it again"
+                                    disabled={isLoading || !isEdit}
+                                    required
+                                    {...register("cpassword", { required: true })}
+                                />
+                                <p className="text-sm text-muted md:col-span-2">
+                                    Passwords must be at least 6 characters long
+                                </p>
+                            </>
+                        )}
+
+                    </div>
+                </form>
+            </div>
         </div>
     );
 }

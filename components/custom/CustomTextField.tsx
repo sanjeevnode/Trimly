@@ -1,9 +1,10 @@
 "use client"
 
 import { Eye, EyeOff } from 'lucide-react';
-import { useState, forwardRef } from 'react';
+import { useState, forwardRef, useId } from 'react';
 
-interface CustomTextFieldProps {
+interface CustomTextFieldProps
+    extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'className' | 'disabled' | 'required' | 'placeholder' | 'prefix'> {
     label?: string;
     placeholder?: string;
     disabled?: boolean;
@@ -13,6 +14,8 @@ interface CustomTextFieldProps {
     isPassword?: boolean;
     type?: string;
     icon?: React.ReactNode;
+    prefixText?: string;
+    hint?: string;
 }
 
 const CustomTextField = forwardRef<HTMLInputElement, CustomTextFieldProps>(
@@ -26,50 +29,82 @@ const CustomTextField = forwardRef<HTMLInputElement, CustomTextFieldProps>(
         isPassword = false,
         type = "text",
         icon,
+        prefixText,
+        hint,
         ...props
     }, ref) => {
         const [showPassword, setShowPassword] = useState(false);
+        const id = useId();
+        const prefixId = `${id}-prefix`;
+        const hintId = `${id}-hint`;
+        const errorId = `${id}-error`;
+        const describedBy = [prefixText && prefixId, hint && !error && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
 
         const inputType = isPassword ? (showPassword ? "text" : "password") : type;
 
         return (
-            <div>
+            <div className="flex flex-col gap-2">
                 {label && (
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label htmlFor={id} className="font-display text-sm font-medium text-ink-2">
                         {label}
                     </label>
                 )}
-                <div className="relative">
-                    {icon && (
-                        <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-                            {icon}
-                        </div>
-                    )}
-                    <input
-                        ref={ref}
-                        type={inputType}
-                        required={required}
-                        className={`w-full ${icon ? "pl-10" : "pl-3"} py-2 ${isPassword ? 'pr-10' : 'pr-3'} border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent ${error ? 'border-red-500' : ''} ${className}`}
-                        placeholder={placeholder}
-                        disabled={disabled}
-                        {...props}
-                    />
-                    {isPassword && (
-                        <button
-                            type="button"
-                            className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer"
-                            onClick={() => setShowPassword(!showPassword)}
+                {prefixText ? (
+                    <div className="field cut-sm flex items-center px-0">
+                        <span id={prefixId} className="mono select-none whitespace-nowrap pl-4 text-sm text-muted">
+                            {prefixText}
+                        </span>
+                        <input
+                            ref={ref}
+                            id={id}
+                            type={type}
+                            required={required}
+                            aria-invalid={error ? true : undefined}
+                            aria-describedby={describedBy}
+                            className={`field-inner min-h-[46px] min-w-0 flex-1 bg-transparent pr-4 ${className}`}
+                            placeholder={placeholder}
                             disabled={disabled}
-                        >
-                            {showPassword ? (
-                                <EyeOff className="h-4 w-4 text-gray-400" />
-                            ) : (
-                                <Eye className="h-4 w-4 text-gray-400" />
-                            )}
-                        </button>
-                    )}
-                </div>
-                {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+                            {...props}
+                        />
+                    </div>
+                ) : (
+                    <div className="relative">
+                        {icon && (
+                            <div className="pointer-events-none absolute left-4 top-1/2 flex -translate-y-1/2 text-muted">
+                                {icon}
+                            </div>
+                        )}
+                        <input
+                            ref={ref}
+                            id={id}
+                            type={inputType}
+                            required={required}
+                            aria-invalid={error ? true : undefined}
+                            aria-describedby={describedBy}
+                            className={`field cut-sm ${icon ? "pl-11" : ""} ${isPassword ? 'pr-12' : ''} ${className}`}
+                            placeholder={placeholder}
+                            disabled={disabled}
+                            {...props}
+                        />
+                        {isPassword && (
+                            <button
+                                type="button"
+                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                className="absolute inset-y-0 right-1 my-auto inline-flex size-11 items-center justify-center rounded-input text-muted transition-[color,background-color] hover:text-ink focus-visible:outline-2 focus-visible:outline-focus cursor-pointer"
+                                onClick={() => setShowPassword(!showPassword)}
+                                disabled={disabled}
+                            >
+                                {showPassword ? (
+                                    <EyeOff className="size-[18px]" strokeWidth={1.5} />
+                                ) : (
+                                    <Eye className="size-[18px]" strokeWidth={1.5} />
+                                )}
+                            </button>
+                        )}
+                    </div>
+                )}
+                {hint && !error && <p id={hintId} className="text-sm text-muted">{hint}</p>}
+                {error && <p id={errorId} className="text-sm text-error">{error}</p>}
             </div>
         );
     }

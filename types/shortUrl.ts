@@ -7,3 +7,17 @@ export type TShortUrl = {
   createdAt?: Date;
   updatedAt?: Date;
 };
+
+export type TLink = {
+  id: string;
+  code: string;
+  shortUrl: string;
+  originalUrl: string;
+  clicked: number;
+  createdAt: string;
+  lastClickedAt: string | null;
+};
+
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: string; field?: "url" | "code" };

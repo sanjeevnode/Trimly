@@ -1,6 +1,6 @@
 "use client"
 
-import { Link as LinkIcon, Menu } from "lucide-react"
+import { Menu } from "lucide-react"
 import {
     Sheet,
     SheetContent,
@@ -10,46 +10,45 @@ import {
 } from "@/components/ui/sheet"
 import Link from "next/link"
 import NavItem from "./custom/NavItem"
+import Logo from "./Logo"
 import { signOut, useSession } from "next-auth/react"
 import { useState } from "react"
 
 export default function Navbar() {
     const session = useSession();
     return (
-        <nav className="fixed top-0 w-full h-16 bg-white z-50">
-            <div className="mx-auto max-w-7xl flex items-center justify-between px-4 py-2  h-full">
-                <Link href="/" className="flex items-center">
-                    <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-1 rounded">
-                        <LinkIcon className="w-6 h-6 text-white" />
-                    </div>
-                    <span className="ml-3 text-xl font-bold font-poppins gradient-text">Trimly</span>
+        <nav className="sticky top-0 z-[var(--z-sticky-nav)] h-16 border-b border-rule bg-paper">
+            <div className="wrap flex h-full items-center justify-between">
+                <Link
+                    href="/"
+                    aria-label="Trimly home"
+                    className="flex min-h-11 items-center text-ink rounded-input focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+                >
+                    <Logo />
                 </Link>
-                <div className="space-x-6 hidden sm:flex items-center justify-center">
+                <div className="hidden items-center gap-8 sm:flex">
                     <NavItem href="/" label="Home" />
 
                     {
                         session.status === "authenticated" && (
                             <>
 
-                                {/* <NavItem href="/dashboard" label="Dashboard" /> */}
+                                <NavItem href="/dashboard" label="Dashboard" />
 
                                 <NavItem href="/profile" label="Profile" />
                             </>
                         )
                     }
 
-                    {/* <NavItem href="/contact" label="Contact" /> */}
-
                     {
                         session.status === "authenticated" ? (
-                            <NavItem onClick={() => signOut()} label="Logout" />
+                            <NavItem onClick={() => signOut()} label="Log out" />
                         ) : (
-                            <NavItem href="/login" label="Login" />
+                            <NavItem href="/login" label="Log in" />
                         )
                     }
                 </div>
 
-                {/* Mobile Menu */}
                 <MobileNavbar />
             </div>
         </nav>
@@ -66,72 +65,69 @@ const MobileNavbar = () => {
         setOpen(false);
     };
 
+    const row = "w-full justify-start px-4 border-b border-rule"
+
     return (
         <div className="sm:hidden">
             <Sheet open={open} onOpenChange={setOpen}>
-                <SheetTrigger>
-                    <Menu className="cursor-pointer" />
+                <SheetTrigger
+                    aria-label="Open menu"
+                    className="-mr-2 inline-flex size-11 items-center justify-center rounded-input text-ink transition-[color,background-color] hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                    <Menu className="size-5 cursor-pointer" strokeWidth={1.5} />
                 </SheetTrigger>
-                <SheetContent className="w-[250px]">
-                    <SheetHeader>
-                        <SheetTitle className="gradient-text">
-                            Trimly
+                <SheetContent className="w-[280px] gap-0 p-0">
+                    <SheetHeader className="h-16 justify-center border-b border-rule px-4">
+                        <SheetTitle className="text-ink">
+                            <Logo />
                         </SheetTitle>
                     </SheetHeader>
-                    <div className="flex flex-col space-y-2">
+                    <div className="flex flex-col">
 
                         <NavItem
                             decoration={false}
                             href="/"
                             label="Home"
-                            className="w-full flex items-center justify-center"
+                            className={row}
                             onClick={() => setOpen(false)}
                         />
 
                         {
                             session.status === "authenticated" && (
                                 <>
-                                    {/* <NavItem
+                                    <NavItem
                                         decoration={false}
                                         href="/dashboard"
                                         label="Dashboard"
-                                        className="w-full flex items-center justify-center"
+                                        className={row}
                                         onClick={() => setOpen(false)}
-                                    /> */}
+                                    />
 
                                     <NavItem
                                         decoration={false}
                                         href="/profile"
                                         label="Profile"
-                                        className="w-full flex items-center justify-center"
+                                        className={row}
                                         onClick={() => setOpen(false)}
                                     />
                                 </>
                             )
                         }
 
-                        {/* <NavItem
-                            decoration={false}
-                            href="/contact"
-                            label="Contact"
-                            className="w-full flex items-center justify-center"
-                            onClick={() => setOpen(false)}
-                        /> */}
-
                         {
                             session.status === "authenticated" ? (
                                 <NavItem
                                     decoration={false}
                                     onClick={() => handleItemClick(() => signOut())}
-                                    label="Logout"
-                                    className="w-full flex items-center justify-center"
+                                    label="Log out"
+                                    className={row}
                                 />
                             ) : (
                                 <NavItem
                                     decoration={false}
                                     href="/login"
-                                    label="Login"
-                                    className="w-full flex items-center justify-center"
+                                    label="Log in"
+                                    className={row}
                                     onClick={() => setOpen(false)}
                                 />
                             )
