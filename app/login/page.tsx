@@ -22,8 +22,8 @@ export default function Login() {
 
     useEffect(() => {
         if (session?.status === "authenticated") {
-            console.log("authenticated")
-            router.push("/")
+            const next = new URLSearchParams(window.location.search).get("callbackUrl");
+            router.push(next && next.startsWith("/") && !next.startsWith("//") ? next : "/")
         }
     }, [session?.status, router])
 
@@ -87,7 +87,7 @@ export default function Login() {
 
 
     return (
-        <div className="wrap flex justify-center py-16 sm:py-24">
+        <div className="wrap flex justify-center py-10 sm:py-14">
             <div className="flex w-full max-w-[26rem] flex-col gap-8">
                 <div className="flex flex-col gap-3">
                     <h1 className="text-[length:var(--text-3xl)]">

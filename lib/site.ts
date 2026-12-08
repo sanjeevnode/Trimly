@@ -25,7 +25,7 @@ export const SHARE_IMAGE = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  alt: "Trimly. Cut any link down to six characters: paste a long URL, share the short link and count its clicks.",
+  alt: "Trimly. Trim any link down to size: paste a long URL, share the short link and count its clicks.",
 };
 
 export function pageMetadata({

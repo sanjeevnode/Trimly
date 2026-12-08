@@ -16,7 +16,7 @@ export default function FeatureCard({
     className = ""
 }: FeatureCardProps) {
     return (
-        <div className={`grid grid-cols-1 gap-x-8 gap-y-2 border-b border-rule py-6 first:pt-0 sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)] sm:items-baseline ${className}`}>
+        <div className={`grid grid-cols-1 gap-x-8 gap-y-2 border-b border-rule py-5 first:pt-0 sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)] sm:items-baseline ${className}`}>
             <h3 className="flex items-center gap-2 text-[length:var(--text-lg)] font-medium">
                 {icon && <span className="text-muted" aria-hidden="true">{icon}</span>}
                 {title}

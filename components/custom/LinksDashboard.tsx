@@ -93,7 +93,7 @@ export default function LinksDashboard({ links, now }: { links: TLink[]; now: nu
     }
 
     return (
-        <div className="wrap py-12 sm:py-16">
+        <div className="wrap py-10 sm:py-12">
             <div className="flex flex-col gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <div className="flex flex-col gap-2">

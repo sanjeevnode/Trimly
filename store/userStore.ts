@@ -1,4 +1,4 @@
-import { findUserByEmail } from "@/app/actions/userActions";
+import { getMyAccount } from "@/app/actions/userActions";
 import { TUser } from "@/types/user";
 import { create } from "zustand";
 
@@ -6,7 +6,7 @@ type UserState = {
   user: TUser | null;
   setUser: (user: TUser | null) => void;
   clearUser: () => void;
-  syncUser: (email: string) => Promise<void>;
+  syncUser: () => Promise<void>;
 };
 
 export const userStore = create<UserState>((set) => ({
@@ -14,9 +14,9 @@ export const userStore = create<UserState>((set) => ({
   setUser: (user) => set({ user }),
   clearUser: () => set({ user: null }),
 
-  syncUser: async (email: string) => {
+  syncUser: async () => {
     try {
-      const user = await findUserByEmail(email);
+      const user = await getMyAccount();
       if (user) {
         set({ user });
       }
