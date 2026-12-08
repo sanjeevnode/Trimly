@@ -1,5 +1,8 @@
 import React from 'react'
 import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { pageMetadata } from '@/lib/site'
+
+export const metadata = pageMetadata({ title: 'Contact', path: '/contact', index: false })
 
 const fieldClass = "field cut-sm"
 const labelClass = "font-display text-sm font-medium text-ink-2"
@@ -14,7 +17,6 @@ export default function Contact() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-[var(--gap-columns)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                    {/* Contact Form */}
                     <div className="cut p-6 sm:p-8">
                         <h2 className="mb-6 text-[length:var(--text-xl)]">Send us a message</h2>
                         <form className="flex flex-col gap-5">
@@ -87,7 +89,6 @@ export default function Contact() {
                         </form>
                     </div>
 
-                    {/* Contact Information */}
                     <div className="flex flex-col gap-[var(--gap-columns)]">
                         <div className="cut p-6 sm:p-8">
                             <h2 className="mb-6 text-[length:var(--text-xl)]">Get in touch</h2>

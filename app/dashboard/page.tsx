@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation'
 import LinksDashboard from '@/components/custom/LinksDashboard'
 import { getCurrentUser } from '@/lib/session'
+import { pageMetadata } from '@/lib/site'
 import { ShortUserService } from '@/service/shortUrlService'
 
-// Clicks change with every visit to a link: always read them fresh
+export const metadata = pageMetadata({ title: 'Dashboard', path: '/dashboard', index: false })
+
 export const dynamic = 'force-dynamic'
 
 export default async function Dashboard() {
