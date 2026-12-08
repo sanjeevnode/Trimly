@@ -15,12 +15,6 @@ import { useState } from 'react';
 import { FieldValues, SubmitHandler, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 
-
-/**
- * BASE_URL "https://trimly.sanjeevnode.in" → "trimly.sanjeevnode.in/": what goes in front of a custom ending.
- * Without BASE_URL at build time it falls back to the site's own host; the field only renders after
- * a click in the browser, so reading window here never meets server rendering.
- */
 function hostPrefix(baseUrl?: string) {
     const base = baseUrl || (typeof window !== 'undefined' ? window.location.origin : '');
     if (!base) return '/';
@@ -70,10 +64,8 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
             setIsLoading(true);
             const { url, code } = data;
             if (!url) return;
-            console.log(data);
             const result = await createShortUrl(url, showCustom ? code : undefined);
             if (!result.ok) {
-                // A problem with one field stays on that field, and what was typed stays for fixing
                 if (result.field) {
                     setError(result.field, { message: result.error }, { shouldFocus: true });
                 } else {
@@ -97,7 +89,6 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
 
     return (
         <>
-            {/* Hero: the tool itself on the left, the Trim figure on the right; it fills the first screen */}
             <section className="wrap grid grid-cols-1 items-center gap-x-[var(--gap-columns)] gap-y-12 py-12 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:py-16">
                 <div className="settle flex min-w-0 flex-col gap-8">
                     <div className="flex flex-col gap-5">
@@ -216,7 +207,6 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
                     </form>
                 </div>
 
-                {/* on wide screens the cutting-mat panel takes the hero's full height, the drawing centred in it */}
                 <div className="settle settle-2 flex min-w-0 items-center lg:self-stretch">
                     <div className="cut flex w-full items-center overflow-hidden bg-paper lg:h-full lg:max-h-[46rem]">
                         <TrimFigure className="w-full" />
@@ -224,7 +214,6 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
                 </div>
             </section>
 
-            {/* What a Trimly link does, as one ruled ledger */}
             <section className="wrap pb-[var(--section-gap-s)]" aria-label="What a Trimly link does">
                 <div className="flex flex-col border-t border-rule pt-12 lg:pt-16">
                     <FeatureCard

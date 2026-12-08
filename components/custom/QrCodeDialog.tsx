@@ -19,7 +19,6 @@ function makeMatrix(text: string): Matrix | null {
     }
 }
 
-/** One path for all dark modules, in module units, offset by the quiet zone. */
 function modulePath(m: Matrix): string {
     let d = '';
     for (let y = 0; y < m.size; y++) {
@@ -30,7 +29,6 @@ function modulePath(m: Matrix): string {
     return d;
 }
 
-/** A token colour as #rrggbb, read back from a 1px canvas so files open anywhere. */
 function resolveColor(el: Element, token: string): string {
     const value = getComputedStyle(el).getPropertyValue(token).trim();
     const canvas = document.createElement('canvas');
@@ -59,11 +57,8 @@ export default function QrCodeDialog({
     code,
     children,
 }: {
-    /** The full short link the code opens. */
     url: string;
-    /** The ending, used in the file name. */
     code: string;
-    /** The button that opens the dialog. */
     children: ReactNode;
 }) {
     const matrix = useMemo(() => makeMatrix(url), [url]);

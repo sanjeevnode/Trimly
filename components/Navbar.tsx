@@ -40,8 +40,6 @@ export default function Navbar() {
                         )
                     }
 
-                    {/* <NavItem href="/contact" label="Contact" /> */}
-
                     {
                         session.status === "authenticated" ? (
                             <NavItem onClick={() => signOut()} label="Log out" />
@@ -51,7 +49,6 @@ export default function Navbar() {
                     }
                 </div>
 
-                {/* Mobile Menu */}
                 <MobileNavbar />
             </div>
         </nav>
@@ -116,14 +113,6 @@ const MobileNavbar = () => {
                                 </>
                             )
                         }
-
-                        {/* <NavItem
-                            decoration={false}
-                            href="/contact"
-                            label="Contact"
-                            className={row}
-                            onClick={() => setOpen(false)}
-                        /> */}
 
                         {
                             session.status === "authenticated" ? (

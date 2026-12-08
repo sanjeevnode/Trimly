@@ -1,7 +1,3 @@
-/**
- * The Trimly mark: a stub with two cut corners, and the dashed line it was
- * trimmed from. One colour, the ink of whatever it sits on.
- */
 export default function Logo({ className = "" }: { className?: string }) {
     return (
         <span className={`inline-flex items-center gap-2 ${className}`}>

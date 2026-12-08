@@ -1,12 +1,5 @@
 'use client'
 
-/**
- * Hosts the Trim figure (public/hairline/trim.js) on the Hairline kernel
- * (public/hairline/kernel.js, @lucasmarkes/hairline, unchanged). The two files
- * are classic scripts loaded once per page life; the figure registers itself
- * through window.hairline and is mounted again on every visit to the page.
- */
-
 import { useEffect, useRef } from 'react';
 
 type Read = { textContent: string | null };
@@ -70,13 +63,10 @@ export default function TrimFigure({ className = '' }: { className?: string }) {
                 w.HL.inject(document);
                 stage.replaceChildren();
                 const svg = w.HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
-                // The figure names its state ("rest", "link 4") for its own bench page;
-                // on the site the aria-label says what it shows, so the name is kept, not shown.
                 const read: Read = { textContent: null };
                 handle = figure.mount({ stage, svg, read }, figure.range[1]);
             })
             .catch(() => {
-                /* the panel keeps its size and stays quiet if the figure cannot load */
             });
 
         return () => {

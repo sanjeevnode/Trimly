@@ -14,9 +14,7 @@ interface CustomTextFieldProps
     isPassword?: boolean;
     type?: string;
     icon?: React.ReactNode;
-    /** Fixed text in front of what is typed, such as the short-link host. */
     prefixText?: string;
-    /** A quiet line under the field. */
     hint?: string;
 }
 

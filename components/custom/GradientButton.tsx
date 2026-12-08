@@ -1,4 +1,3 @@
-
 import { Button } from '../ui/button'
 
 
@@ -9,7 +8,6 @@ interface GradientButtonProps {
     disabled?: boolean;
 }
 
-/** Kept under its old name; it now draws the primary cobalt key. */
 export default function GradientButton({ text, onClick, className, disabled }: GradientButtonProps) {
     return (
         <Button

@@ -5,7 +5,6 @@ import { isValidObjectId } from "mongoose";
 
 const BASE_URL = process.env.BASE_URL as string;
 
-/** Thrown when a custom ending is already somebody's link. */
 export class ShortCodeTakenError extends Error {
   constructor(code: string) {
     super(`The ending '${code}' is taken`);
@@ -39,10 +38,6 @@ function toLink(doc: LinkDoc): TLink {
 }
 
 export class ShortUserService {
-  /**
-   * Stores a link for the user. With customCode the ending is that code or
-   * nothing (ShortCodeTakenError); without it a free six-character ending is drawn.
-   */
   static async createShortUrl(
     originalUrl: string,
     userId: string,
@@ -66,7 +61,6 @@ export class ShortUserService {
       }
     }
 
-    // 62^6 endings: a clash is rare, so a few draws always find a free one.
     for (let attempt = 0; attempt < 8; attempt++) {
       const shortUrl = this.generateBase62Id(6);
       try {
@@ -96,7 +90,6 @@ export class ShortUserService {
     return result;
   }
 
-  /** The destination for an ending, counting the visit. Null when there is no such link. */
   static async getOriginalUrl(shortUrl: string): Promise<string | null> {
     try {
       await connectDB();
@@ -113,7 +106,6 @@ export class ShortUserService {
 
       let originalUrl = urlDoc.originalUrl as string;
 
-      // Ensure the URL has a protocol
       if (
         !originalUrl.startsWith("http://") &&
         !originalUrl.startsWith("https://")
@@ -128,7 +120,6 @@ export class ShortUserService {
     }
   }
 
-  /** Every link the user owns, newest first. */
   static async listForUser(userId: string): Promise<TLink[]> {
     await connectDB();
     const docs = await ShortUrl.find({ userId })
@@ -138,7 +129,6 @@ export class ShortUserService {
     return docs.map(toLink);
   }
 
-  /** Deletes the link only when the user owns it. True when one was deleted. */
   static async deleteForUser(id: string, userId: string): Promise<boolean> {
     if (!isValidObjectId(id)) return false;
     await connectDB();

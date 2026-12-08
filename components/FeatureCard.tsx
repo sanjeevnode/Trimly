@@ -1,11 +1,5 @@
 import { ReactNode } from 'react';
 
-/**
- * One row of the home page's ledger: what Trimly does, in the body face, and
- * the fact behind it, set as a machine value. The old colour props (bgColor,
- * borderColor, titleColor, descriptionColor) carried literal colours and went
- * with the redesign; icon stays optional and is drawn inline when given.
- */
 interface FeatureCardProps {
     icon?: ReactNode;
     title: string;

@@ -7,7 +7,6 @@ interface CustomButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     isLoading?: boolean;
     loadingText?: string;
     children: React.ReactNode;
-    /** GRADIENT is kept as the name of the primary key; it no longer draws a gradient. */
     variant?: 'NORMAL' | 'GRADIENT';
 }
 

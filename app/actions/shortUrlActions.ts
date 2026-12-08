@@ -6,11 +6,6 @@ import { customCodeError, normalizeDestination } from "@/lib/shortCode";
 import { ShortCodeTakenError, ShortUserService } from "@/service/shortUrlService";
 import { ActionResult, TShortUrl } from "@/types/shortUrl";
 
-/**
- * Trims a link for the signed-in user. The owner comes from the session
- * cookie, never from the browser. Errors come back as values so their
- * wording reaches the form in production too.
- */
 export async function createShortUrl(
   originalUrl: string,
   customCode?: string
@@ -49,7 +44,6 @@ export async function createShortUrl(
   }
 }
 
-/** Deletes one of the signed-in user's links. */
 export async function deleteShortUrl(id: string): Promise<ActionResult<null>> {
   const user = await getCurrentUser();
   if (!user) {

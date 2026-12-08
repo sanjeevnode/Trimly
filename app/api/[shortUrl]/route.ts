@@ -19,7 +19,6 @@ export async function GET(
       // A temporary redirect: a cached 301 would skip Trimly on repeat visits, so they would not count
       return NextResponse.redirect(originalUrl, 302);
     } else {
-      // Short URL not found, return 404
       return NextResponse.redirect(new URL("/not-found", request.url), 302);
     }
   } catch (error) {

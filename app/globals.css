@@ -10,7 +10,6 @@
  * dropped the ledger head "Paste it, share it, count every click" · it fit any link tool; the ledger runs full width under an aria-label
  * added ledger values "6 characters, base 62", "checked unique on save", "+1 click per visit" · read from service/shortUrlService.ts; "3 to 30 characters" and "SVG or PNG" from lib/shortCode.ts and the QR dialog
  * added at the owner's request: custom endings on the home form, a QR dialog, the dashboard's real links, stats, search, sort and delete */
-/* unslop pass applied (unslop by Damir Sokolovsky, @heydamir, CC BY 4.0) */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
@@ -18,8 +17,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn names, pointed at the Cobalt roles. Hallmark's own --color-accent and
-   --color-muted stay as they are, so shadcn's accent/muted are not redeclared. */
+/* shadcn's accent and muted are not redeclared: Hallmark's --color-accent and --color-muted keep their roles */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -78,7 +76,6 @@
   --sidebar-border: var(--color-rule);
   --sidebar-ring: var(--color-focus);
 
-  /* the Trim figure's palette: one stroke in four weights, cobalt for the cut */
   --hairline-plate: var(--color-paper);
   --hairline-hi: var(--color-accent);
   --hairline-edge: var(--color-line-edge);
@@ -98,7 +95,6 @@
 }
 
 @layer components {
-  /* One container: capped and centred; at 1920 the gutters grow, not the measure. */
   .wrap {
     width: 100%;
     max-width: var(--container);
@@ -106,7 +102,6 @@
     padding-inline: var(--gutter);
   }
 
-  /* Keycaps: a key face on a 3px bottom edge. One primary key, in cobalt. */
   .key {
     display: inline-flex;
     align-items: center;
@@ -168,7 +163,6 @@
     padding: 0;
   }
 
-  /* Cut panels: two opposite corners bevelled, like a trimmed card. */
   .cut {
     border: var(--rule-hair) solid var(--color-rule);
     border-radius: var(--radius-card);
@@ -189,7 +183,6 @@
     }
   }
 
-  /* Fields: a muted edge, cobalt on focus. */
   .field {
     width: 100%;
     min-height: 48px;
@@ -217,8 +210,6 @@
     border-color: var(--color-error);
   }
 
-  /* A field with fixed text before the input (the short-link host): the shell
-     wears the field's states, the bare input inside wears none of its own. */
   .field-inner {
     border: 0;
     color: inherit;
@@ -240,7 +231,6 @@
     border-color: var(--color-error);
   }
 
-  /* Text links: a cobalt underline on hover. */
   .text-link {
     color: var(--color-ink);
     text-decoration: underline;
@@ -263,7 +253,6 @@
   }
 }
 
-/* One reveal: the hero settles in once, visible by default without script. */
 @media (prefers-reduced-motion: no-preference) {
   .settle {
     animation: settle var(--dur-long) var(--ease-out) both;

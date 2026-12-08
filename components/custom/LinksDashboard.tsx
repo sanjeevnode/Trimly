@@ -33,7 +33,6 @@ function ago(iso: string, now: number) {
     return 'just now'
 }
 
-/** "https://trimly.sanjeevnode.in/aZ3k9Q" → "trimly.sanjeevnode.in/aZ3k9Q" */
 function bare(url: string) {
     return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
@@ -216,7 +215,6 @@ export default function LinksDashboard({ links, now }: { links: TLink[]; now: nu
                                                 title={link.shortUrl}
                                                 className="text-link mono inline-flex min-h-11 min-w-0 items-center font-medium md:min-h-0"
                                             >
-                                                {/* every row shares the host, so the row shows the ending; the host stays for screen readers */}
                                                 <span className="truncate">
                                                     <span className="sr-only">{bare(link.shortUrl).slice(0, -(link.code.length + 1))}</span>/{link.code}
                                                 </span>

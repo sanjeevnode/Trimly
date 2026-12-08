@@ -41,7 +41,6 @@ const ShortUrlSchema = new Schema(
   }
 );
 
-// The dashboard lists one user's links, newest first.
 ShortUrlSchema.index({ userId: 1, createdAt: -1 });
 
 const ShortUrl =

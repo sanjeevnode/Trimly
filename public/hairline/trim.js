@@ -1,13 +1,7 @@
 /**
- * Trim: six paper strips lie across a cutting mat, each as long as the link it
- * stands for. A dashed trim line crosses the mat. The strip under the pointer
- * is cut there: its tail slides off down the mat and the stub that stays, six
- * punched dots long, lifts off the mat with the bright edge. At rest one strip is already cut.
- * The slider is how far the offcut slides, in mat units.
- *
- * The pattern: discrete items. Tweens, a stagger by distance, and a hit test on
- * the strips' resting tops, so a tail sliding out from under the pointer
- * cannot change the choice.
+ * Trim: six paper strips on a cutting mat; the one under the pointer is cut at
+ * the dashed line. Hits are tested on the strips' resting tops, so a tail sliding
+ * out from under the pointer cannot change the choice.
  */
 const {
   Cam, clamp, facing, fit, open, prism, proj, rings, seg, unproj,
@@ -22,14 +16,12 @@ function mount({ stage, svg, read }, value) {
   const bag = disposer();
   let D = value;
 
-  // The camera is fitted to the whole mat, which already holds the farthest offcut.
   const C = Cam(45, 0.5, 1.62);
   fit(C, [[X0, Y0, -MT], [X1, Y1, -MT], [X1, Y0, -MT], [X0, Y1, -MT], [X0, Y0, T + LIFT], [X1, Y0, T]], 200, 166);
   const P = proj(C), front = facing(C);
 
   const g = mk("g", {}, svg);
 
-  // the mat: a thick plate, a ruled far edge, and the trim line printed across it
   const [mr, mi] = rings(X0, Y0, X1, Y1, 8, 2.2);
   put(solid(g), prism(P, front, mr, mi, -MT, 0));
   let ticks = "";
@@ -37,7 +29,6 @@ function mount({ stage, svg, read }, value) {
   mk("path", { d: ticks, class: "nf lo" }, g);
   mk("path", { d: seg(P(XT, Y0 + 9, 0), P(XT, Y1 - 3, 0)), class: "nf dash" }, g);
 
-  // the strips, far to near: a stub with its six punches, then the tail
   const strips = [];
   for (let i = 0; i < N; i++) {
     const y0 = i * G, y1 = y0 + SW;
@@ -81,7 +72,6 @@ function mount({ stage, svg, read }, value) {
   });
   bag.add(B.unregister);
 
-  /** The strip whose resting top holds the point, on the plane of the tops; -1 between and beyond them. */
   function hit([sx, sy]) {
     const [wx, wy] = unproj(C, sx, sy, T);
     const i = clamp(Math.floor((wy + (G - SW) / 2) / G), 0, N - 1);
@@ -92,7 +82,6 @@ function mount({ stage, svg, read }, value) {
   }
 
   let act = -1;
-  /** Cuts strip a (-1 puts the resting cut back). The stagger spreads out from the strip cut, or the one let go. */
   function setActive(a, force) {
     if (a === act && !force) return;
     const now = performance.now(), from = a >= 0 ? a : act >= 0 ? act : REST;
