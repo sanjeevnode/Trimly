@@ -93,7 +93,7 @@ export default function Homepage({ baseUrl }: { baseUrl?: string }) {
                 <div className="settle flex min-w-0 flex-col gap-8">
                     <div className="flex flex-col gap-5">
                         <h1 className="text-[length:var(--text-display-s)] leading-[1.02]">
-                            Cut any link down to six characters
+                            Trim any link down to size
                         </h1>
                         <p className="lead text-ink-2">
                             Paste a long URL, share the short link and count its clicks.
