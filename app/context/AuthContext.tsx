@@ -4,6 +4,7 @@ import { SessionProvider, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+const PROTECTED = ["/dashboard", "/profile"];
 
 interface AuthContextProps {
     children: React.ReactNode;
@@ -25,12 +26,8 @@ const AuthContextProvider = ({ children }: AuthContextProps) => {
     const path = usePathname();
 
     useEffect(() => {
-        if (status === "unauthenticated") {
-            if (path === "/") {
-                router.push("/");
-            } else {
-                router.push("/login");
-            }
+        if (status === "unauthenticated" && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
+            router.push("/login");
         }
     }, [router, status, path]);
 
